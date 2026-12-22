@@ -604,8 +604,24 @@ RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex)
 	{ return Engine::getVideoModeInfo(modeinfo, modeIndex); }
 RwInt32 RwEngineGetCurrentVideoMode(void) { return Engine::getCurrentVideoMode(); }
 RwBool RwEngineSetVideoMode(RwInt32 modeIndex) { return Engine::setVideoMode(modeIndex); }
-RwInt32 RwEngineGetRenderScale(void) { return Engine::getRenderScale(); }
-RwBool RwEngineSetRenderScale(RwInt32 percent) { return Engine::setRenderScale(percent); }
+// Render scaling is an optional extension of librw. The stock dependency
+// does not expose it; keep native resolution when the extension is absent.
+template <class T>
+static auto GetRenderScaleCompat(int) -> decltype(T::getRenderScale())
+{ return T::getRenderScale(); }
+
+template <class T>
+static RwInt32 GetRenderScaleCompat(...) { return 100; }
+
+template <class T>
+static auto SetRenderScaleCompat(RwInt32 percent, int) -> decltype(T::setRenderScale(percent))
+{ return T::setRenderScale(percent); }
+
+template <class T>
+static RwBool SetRenderScaleCompat(RwInt32 percent, ...) { return percent == 100; }
+
+RwInt32 RwEngineGetRenderScale(void) { return GetRenderScaleCompat<Engine>(0); }
+RwBool RwEngineSetRenderScale(RwInt32 percent) { return SetRenderScaleCompat<Engine>(percent, 0); }
 RwInt32 RwEngineGetTextureMemorySize(void);
 RwInt32 RwEngineGetMaxTextureSize(void);
 
