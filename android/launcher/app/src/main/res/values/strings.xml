@@ -1,3 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">reVC</string>
+    <string name="control_skip">SKIP</string>
+    <string name="control_ok">OK</string>
+    <string name="control_back">BACK</string>
+    <string name="control_run">RUN</string>
+    <string name="control_jump">JUMP</string>
+    <string name="control_fire">FIRE</string>
+    <string name="control_enter">ENTER</string>
+    <string name="control_phone">PHONE</string>
+    <string name="control_aim">AIM</string>
+    <string name="control_crouch">CROUCH</string>
+    <string name="control_look_back">LOOK\nBACK</string>
+    <string name="control_camera">CAM</string>
+    <string name="control_accelerate">GAS</string>
+    <string name="control_brake">BRAKE</string>
+    <string name="control_exit_vehicle">EXIT</string>
+    <string name="control_radio">RADIO</string>
+    <string name="control_handbrake">HAND\nBRAKE</string>
+    <string name="control_fire_left">FIRE\nLEFT</string>
+    <string name="control_fire_right">FIRE\nRIGHT</string>
+    <string name="control_horn">HORN</string>
+    <string name="control_extra_mission">SIDE\nMISSION</string>
+    <string name="control_done">DONE</string>
+    <string name="control_reset">RESET</string>
+    <string name="storage_permission_message">Grant the “All files” permission and reopen reVC.\nCopy the game files to: Internal storage/%1$s</string>
+    <string name="sdl_start_error">An error occurred while starting the application. Please try again or reinstall.\n\nError: %1$s</string>
+    <string name="sdl_error_title">SDL Error</string>
+    <string name="sdl_exit">Exit</string>
+    <string name="launcher_placeholder">reVC</string>
 </resources>

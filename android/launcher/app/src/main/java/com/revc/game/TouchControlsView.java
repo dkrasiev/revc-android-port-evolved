@@ -105,6 +105,8 @@ public class TouchControlsView extends View {
     private static final class Button {
         final int id;
         String label;
+        int labelRes;
+        final String defaultLabel;
         Bitmap icon; // when set, drawn instead of the plain circle+label (see onDraw)
         RectF hitRect = new RectF();
         boolean roundedRect = false; // vs circle
@@ -115,6 +117,7 @@ public class TouchControlsView extends View {
         Button(int id, String label) {
             this.id = id;
             this.label = label;
+            this.defaultLabel = label;
         }
     }
 
@@ -378,6 +381,8 @@ public class TouchControlsView extends View {
 
         for (Button btn : buttons) {
             btn.visible = false;
+            btn.label = btn.defaultLabel;
+            btn.labelRes = 0;
             btn.roundedRect = false;
             btn.icon = null; // each context re-sets whichever buttons it wants iconified
         }
@@ -445,7 +450,7 @@ public class TouchControlsView extends View {
         float w = width * 0.2f;
         float h = height * 0.09f;
         placeRect(BTN_CROSS, areaRight - w - width * 0.04f, areaBottom - h - height * 0.05f, areaRight - width * 0.04f, areaBottom - height * 0.05f);
-        b(BTN_CROSS).label = "SALTAR";
+        b(BTN_CROSS).labelRes = R.string.control_skip;
     }
 
     /** Frontend menus are D-Pad + confirm/cancel + Start driven -- no mouse, no sticks. */
@@ -477,21 +482,21 @@ public class TouchControlsView extends View {
         float midX = (areaLeft + areaRight) / 2f;
         placeRect(BTN_START, midX - baseRadius * 0.6f, areaTop + margin, midX + baseRadius * 0.6f, areaTop + margin + baseRadius * 0.5f);
 
-        b(BTN_CROSS).label = "OK";
-        b(BTN_TRIANGLE).label = "ATRAS";
+        b(BTN_CROSS).labelRes = R.string.control_ok;
+        b(BTN_TRIANGLE).labelRes = R.string.control_back;
     }
 
     private void layoutOnFoot(float margin, float baseRadius) {
         leftStick.visible = true;
         rightStick.visible = true;
 
-        b(BTN_CROSS).label = "CORRER";
+        b(BTN_CROSS).labelRes = R.string.control_run;
         b(BTN_CROSS).icon = icRun;
-        b(BTN_SQUARE).label = "SALTAR";
+        b(BTN_SQUARE).labelRes = R.string.control_jump;
         b(BTN_SQUARE).icon = icJump;
-        b(BTN_CIRCLE).label = "DISPARAR";
+        b(BTN_CIRCLE).labelRes = R.string.control_fire;
         b(BTN_CIRCLE).icon = icShoot;
-        b(BTN_TRIANGLE).label = "SUBIR";
+        b(BTN_TRIANGLE).labelRes = R.string.control_enter;
         b(BTN_TRIANGLE).icon = icEnterVehicle;
 
         // Face buttons, diamond above the right stick.
@@ -515,9 +520,9 @@ public class TouchControlsView extends View {
         placeCircle(BTN_R1, leftStick.center.x + shGap * 0.5f, rowY, shR);
         placeCircle(BTN_R2, leftStick.center.x + shGap * 1.5f, rowY, shR);
 
-        b(BTN_L1).label = "TEL";
+        b(BTN_L1).labelRes = R.string.control_phone;
         b(BTN_L1).icon = icPhone;
-        b(BTN_R1).label = "APUNTAR";
+        b(BTN_R1).labelRes = R.string.control_aim;
         b(BTN_R1).icon = icAim;
 
         // Duck (L3 -- CPad::DuckJustDown() reads LeftShock, the left stick
@@ -525,7 +530,7 @@ public class TouchControlsView extends View {
         // agacharse. Same spot layoutVehicle() already uses for L3/horn:
         // centered above the L1/L2/R1/R2 row.
         placeCircle(BTN_L3, leftStick.center.x, rowY - shR * 2.2f, shR);
-        b(BTN_L3).label = "AGACHAR";
+        b(BTN_L3).labelRes = R.string.control_crouch;
 
         // D-Pad Left/Right, flanking L3 -- Long Night edition only. Its NPC
         // dialogue prompts (e.g. talking to the SWAT character) read a
@@ -550,7 +555,7 @@ public class TouchControlsView extends View {
         // CRunningScript::GetPadState) for their own custom prompts --
         // e.g. a yes/no choice -- would be just as stuck.
         placeCircle(BTN_R3, faceCx, faceCy - spread - btnR * 1.9f, shR);
-        b(BTN_R3).label = "MIRAR\nATRÁS";
+        b(BTN_R3).labelRes = R.string.control_look_back;
 
         // Select (camera view), top area but clear of the radar (top-left,
         // see RADAR_LEFT/TOP/WIDTH/HEIGHT in Radar.h -- roughly the left 21%
@@ -559,7 +564,7 @@ public class TouchControlsView extends View {
         float camR = baseRadius * 0.32f;
         float camCx = Math.max(areaLeft + margin + camR, areaLeft + (areaRight - areaLeft) * 0.24f);
         placeCircle(BTN_SELECT, camCx, areaTop + margin + camR, camR);
-        b(BTN_SELECT).label = "CAM";
+        b(BTN_SELECT).labelRes = R.string.control_camera;
         b(BTN_SELECT).icon = icCamera;
 
         // Start (pause), top-right corner.
@@ -578,9 +583,9 @@ public class TouchControlsView extends View {
         float px = rightStick.center.x - baseRadius * 2.1f;
         placeRect(BTN_CROSS, px - pedalW / 2, areaBottom - margin - pedalH, px + pedalW / 2, areaBottom - margin);
         placeRect(BTN_SQUARE, px - pedalW / 2, areaBottom - margin - pedalH * 2.1f, px + pedalW / 2, areaBottom - margin - pedalH * 1.1f);
-        b(BTN_CROSS).label = "GAS";
+        b(BTN_CROSS).labelRes = R.string.control_accelerate;
         b(BTN_CROSS).icon = icAccelerate;
-        b(BTN_SQUARE).label = "FRENO";
+        b(BTN_SQUARE).labelRes = R.string.control_brake;
         b(BTN_SQUARE).icon = icBrake;
 
         float btnR = baseRadius * 0.32f;
@@ -588,18 +593,18 @@ public class TouchControlsView extends View {
         float faceCy = rightStick.center.y - baseRadius * 2.1f;
         placeCircle(BTN_TRIANGLE, faceCx, faceCy - btnR * 1.6f, btnR);
         placeCircle(BTN_CIRCLE, faceCx, faceCy + btnR * 1.6f, btnR);
-        b(BTN_TRIANGLE).label = "SALIR";
+        b(BTN_TRIANGLE).labelRes = R.string.control_exit_vehicle;
         b(BTN_TRIANGLE).icon = icExitVehicle;
-        b(BTN_CIRCLE).label = "DISPARAR";
+        b(BTN_CIRCLE).labelRes = R.string.control_fire;
         b(BTN_CIRCLE).icon = icShoot;
 
         float shR = baseRadius * 0.3f;
         float rowY = leftStick.center.y - baseRadius * 1.9f;
         placeCircle(BTN_L1, leftStick.center.x - shR * 1.2f, rowY, shR);
         placeCircle(BTN_R1, leftStick.center.x + shR * 1.2f, rowY, shR);
-        b(BTN_L1).label = "RADIO";
+        b(BTN_L1).labelRes = R.string.control_radio;
         b(BTN_L1).icon = icRadio;
-        b(BTN_R1).label = "FRENO\nMANO";
+        b(BTN_R1).labelRes = R.string.control_handbrake;
         b(BTN_R1).icon = icHandbrake;
 
         // Drive-by (L2/R2 -- CPad::GetLookLeft()/GetLookRight(), read
@@ -610,11 +615,11 @@ public class TouchControlsView extends View {
         float shGap = shR * 2.5f;
         placeCircle(BTN_L2, leftStick.center.x - shGap * 1.5f, rowY, shR);
         placeCircle(BTN_R2, leftStick.center.x + shGap * 1.5f, rowY, shR);
-        b(BTN_L2).label = "DISPARAR\nIZQ.";
-        b(BTN_R2).label = "DISPARAR\nDER.";
+        b(BTN_L2).labelRes = R.string.control_fire_left;
+        b(BTN_R2).labelRes = R.string.control_fire_right;
 
         placeCircle(BTN_L3, leftStick.center.x, rowY - shR * 2.2f, shR);
-        b(BTN_L3).label = "BOCINA";
+        b(BTN_L3).labelRes = R.string.control_horn;
         b(BTN_L3).icon = icHorn;
 
         // Sub-missions (R3 -- also CPad::GetLookBehindForPed()'s button on
@@ -625,12 +630,12 @@ public class TouchControlsView extends View {
         // (needed for 100%). Was only ever placed on foot, never here, so
         // there was no way to start any of them by touch.
         placeCircle(BTN_R3, faceCx, faceCy - btnR * 1.6f - shR * 2.2f, shR);
-        b(BTN_R3).label = "MISIÓN\nEXTRA";
+        b(BTN_R3).labelRes = R.string.control_extra_mission;
 
         float camR = baseRadius * 0.32f;
         float camCx = Math.max(areaLeft + margin + camR, areaLeft + (areaRight - areaLeft) * 0.24f);
         placeCircle(BTN_SELECT, camCx, areaTop + margin + camR, camR);
-        b(BTN_SELECT).label = "CAM";
+        b(BTN_SELECT).labelRes = R.string.control_camera;
         b(BTN_SELECT).icon = icCamera;
 
         // Start (pause) -- was never placed in this context at all, so there
@@ -765,7 +770,7 @@ public class TouchControlsView extends View {
                     canvas.drawCircle(btn.hitRect.centerX(), btn.hitRect.centerY(), r, strokePaint);
                 }
                 float maxWidth = (btn.roundedRect ? btn.hitRect.width() : btn.hitRect.width() * 0.82f) - 8f;
-                drawFittedLabel(canvas, btn.label, btn.hitRect.centerX(), btn.hitRect.centerY(), maxWidth, baseLabelSize);
+                drawFittedLabel(canvas, btn.labelRes != 0 ? getContext().getString(btn.labelRes) : btn.label, btn.hitRect.centerX(), btn.hitRect.centerY(), maxWidth, baseLabelSize);
             }
 
             if (editMode && btn == selectedButton) {
@@ -860,7 +865,7 @@ public class TouchControlsView extends View {
         fillPaint.setAlpha(editMode ? 160 : 90);
         canvas.drawRoundRect(editToggleRect, 10f, 10f, fillPaint);
         canvas.drawRoundRect(editToggleRect, 10f, 10f, strokePaint);
-        drawFittedLabel(canvas, editMode ? "LISTO" : "⚙", editToggleRect.centerX(), editToggleRect.centerY(),
+        drawFittedLabel(canvas, editMode ? getContext().getString(R.string.control_done) : "⚙", editToggleRect.centerX(), editToggleRect.centerY(),
                 editToggleRect.width() - 8f, baseLabelSize * 0.8f);
 
         if (!editMode) return;
@@ -878,7 +883,7 @@ public class TouchControlsView extends View {
         fillPaint.setAlpha(110);
         canvas.drawRoundRect(resetRect, 10f, 10f, fillPaint);
         canvas.drawRoundRect(resetRect, 10f, 10f, strokePaint);
-        drawFittedLabel(canvas, "RESET", resetRect.centerX(), resetRect.centerY(), resetRect.width() - 8f, baseLabelSize * 0.8f);
+        drawFittedLabel(canvas, getContext().getString(R.string.control_reset), resetRect.centerX(), resetRect.centerY(), resetRect.width() - 8f, baseLabelSize * 0.8f);
     }
 
     /**

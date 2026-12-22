@@ -13,138 +13,71 @@ We cannot build for PS2 or Xbox yet. If you're interested in doing so, get in to
 
 ---
 
-## 📱 Sobre este fork: revc-android-port-evolved
+## About this fork: revc-android-port-evolved
 
-Este fork ([codepdbh/revc-android-port-evolved](https://github.com/codepdbh/revc-android-port-evolved)) toma el
-puerto Android de reVC —que existía en el repo original pero nunca había llegado a arrancar realmente— y lo deja
-jugable de punta a punta: compila, carga tus assets, guarda partidas, y tiene controles táctiles completos con
-el mapeo real de botones del juego.
+The [upstream Android fork](https://github.com/codepdbh/revc-android-port-evolved) turns the original unfinished Android port into a playable build: it compiles the engine, loads your own assets, supports save files, and provides touch controls mapped to the game's actual controller inputs.
 
-**Descargas:** los APK compilados están en [Releases](https://github.com/codepdbh/revc-android-port-evolved/releases),
-no hace falta compilar nada para jugar.
+This fork adds Android UI localization: Russian and Spanish are selected automatically based on the device language, with English as the default fallback. This does not change the in-game language or install any game assets.
 
-### ✅ Arreglos aplicados
+**Downloads:** The upstream project's precompiled APKs are available in its [Releases](https://github.com/codepdbh/revc-android-port-evolved/releases). Builds of this fork are available as artifacts from successful [Android workflow runs](https://github.com/dkrasiev/revc-android-port-evolved/actions/workflows/build-android.yml).
 
-El puerto Android tenía el andamiaje armado (CMake, clases Java, wiring de librerías) pero varias piezas clave
-nunca se habían terminado de conectar, así que nada de esto funcionaba en la práctica hasta ahora:
+### Android fixes inherited from upstream
 
-- **El build de Android no compilaba nada real.** El `add_subdirectory()` que trae el motor del juego estaba
-  comentado en el CMake de la app — el APK se armaba pero sin ningún código del juego adentro.
-- **Vendor libs (SDL2/OpenAL/mpg123) sin conectar.** El archivo que debía wirearlas para Android
-  (`cmake/android/AndroidConfig.cmake`) estaba vacío.
-- **arm64-v8a deshabilitado.** Solo compilaba para `armeabi-v7a` (32-bit), que los celulares modernos
-  (Snapdragon 8 Elite y similares) ya ni soportan — el APK no cargaba ninguna librería en esos dispositivos.
-- **Crash garantizado en cualquier señal en armeabi-v7a**: un macro (`ANDROID_x32`) que decide el layout de
-  registros de CPU para el crash handler nunca se definía, así que siempre usaba el layout de 64-bit incluso
-  compilando para 32-bit.
-- **Ruta de assets poco práctica.** El motor esperaba los archivos del juego en `Android/data/…`, una carpeta
-  que un usuario normal no encuentra. Ahora se leen desde `Almacenamiento interno/reVC`, una carpeta plana y
-  visible en cualquier explorador de archivos.
-- **Permiso "Todos los archivos" nunca solicitado en tiempo de ejecución**, pese a estar declarado en el manifest.
-- **La orientación volvía a vertical sola.** SDL fija su propia orientación al crear la ventana (independiente
-  del manifest) usando un hint que nunca se seteaba.
-- **El idioma (español) no se podía configurar.** `reVC.ini` se abría con una ruta relativa que en Android
-  resuelve contra `/` (no escribible), y además se construía como variable global *antes* de que la ruta de
-  almacenamiento estuviera disponible.
-- **El menú principal no respondía a los controles táctiles.** Faltaba disparar `RsPadEventHandler`, el paso
-  que realmente traduce un botón presionado en navegación de menú o acción de juego — los toques nunca llegaban
-  a ningún lado.
-- **Ningún botón de gameplay hacía nada** (correr, saltar, disparar, etc.), incluso ya con el menú funcionando:
-  la tabla que dice "qué acción hace cada botón" solo se llena cuando el juego detecta un **gamepad físico**
-  conectándose (evento `SDL_JOYDEVICEADDED`), algo que un control 100% virtual nunca dispara.
-- **El botón de "atrás" en el menú no hacía nada**: estaba mapeado a Círculo, pero este juego usa **Triángulo**
-  para volver atrás (`TRIANGLE_BACK_BUTTON`).
-- **El auto-apuntado / target-lock (R1) no hacía nada**, incluso con arma equipada: una bandera pensada para
-  detectar "el jugador está mirando con el mouse" (`CCamera::m_bUseMouse3rdPerson`) viene en `true` por defecto,
-  y como en Android no hay mouse, bloqueaba todo el sistema de auto-apuntado. (Ojo: esa misma bandera también
-  controla la cámara con el stick derecho — un primer intento de arreglarla globalmente rompió la cámara al
-  mismo tiempo; la solución final es puntual, solo para el chequeo de apuntado.)
-- **El guardado de partidas no funcionaba.** La carpeta de guardado (`userfiles`) nunca se creaba: dependía de
-  la misma variable de ruta que nunca se asignaba (`StorageRootBuffer`), más una barra `/` faltante al armar
-  la ruta final.
-- **El minimapa tapaba el joystick de movimiento** (ambos en la esquina inferior izquierda). Movido a la
-  esquina superior izquierda, solo en Android.
-- **Botones táctiles superpuestos entre sí** en varios layouts (matemática de espaciado incorrecta), y algunas
-  etiquetas largas ("DISPARAR", "APUNTAR") se salían del botón y tapaban al de al lado.
-- **Controles tapados por el recorte de cámara** del teléfono en horizontal (el notch puede caer a la izquierda
-  o a la derecha según la rotación) — ahora se lee el área segura real (`DisplayCutout`) y todo se acomoda.
-- **No se podía pausar manejando.** El botón de pausa (Start) nunca se posicionaba en el layout de vehículo —
-  no faltaba un mapeo, directamente el botón no existía en pantalla mientras conducías.
-- **El botón de cámara (CAM) se superponía al minimapa** y se veía estirado/ovalado en vez de redondo (su
-  hitbox era un rectángulo ancho, no un círculo). Movido a un costado, fuera del área del radar, y ahora
-  circular como el resto de los botones.
-- **Gasto de memoria innecesario en la app normal.** Los límites de memoria del motor (`NUMBUILDINGS`/
-  `NUMDUMMIES` en `config.h`) que se subieron para soportar mods como GTA Long Night quedaban aplicados
-  también a la app sin modificar, sin necesitarlo. Ahora son condicionales (`LONGNIGHT_POOLS`, activado solo
-  en el flavor de Gradle correspondiente) — la app normal vuelve a usar los valores originales.
+- Wired the native game engine into the app's CMake build and connected the SDL2, OpenAL and mpg123 vendor libraries.
+- Enabled arm64-v8a alongside armeabi-v7a and corrected the 32-bit crash handler's CPU register layout.
+- Moved the game data directory to internal storage/reVC, outside the difficult-to-access Android/data directory.
+- Added the runtime All files access permission request.
+- Set SDL's landscape orientation hint so the game no longer switches back to portrait.
+- Fixed the reVC.ini path and delayed its initialization until the storage path becomes available.
+- Connected touch inputs to RsPadEventHandler and initialized controller mappings without requiring a physical controller.
+- Mapped menu back navigation to Triangle instead of Circle.
+- Fixed target lock (R1) without globally disabling third-person mouse camera behavior, which would also interfere with the right stick.
+- Fixed save directory creation and the missing path separator in userfiles.
+- Moved the minimap to the top-left on Android to avoid overlapping the movement stick.
+- Corrected touch button spacing, reduced oversized labels and respected display cutout safe areas in both landscape orientations.
+- Added a pause button to the vehicle layout.
+- Moved the camera button away from the radar and made its hitbox circular.
+- Restored the normal engine memory pool limits; the increased NUMBUILDINGS and NUMDUMMIES limits are only intended for the separate Long Night edition.
 
-### ✨ Mejoras / features nuevas
+### Android features
 
-- **Controles táctiles completos**, con el mapeo **real** del juego (investigado desde el código, no
-  inventado): Círculo = disparar, Cruz = acelerar/correr, Cuadrado = frenar/saltar, Triángulo = entrar/salir
-  del vehículo, R1 = apuntar/freno de mano, L1 = teléfono/radio, L2/R2 = cambiar de arma o mirar a los costados,
-  Select = cambiar cámara, L3 = bocina/agacharse, D-Pad = navegación de menú.
-- **Layouts adaptados según contexto**, detectado en vivo desde el motor: menú, a pie, en vehículo, cutscene.
-  Cada uno muestra solo los controles que tienen sentido ahí (p. ej. pedales de GAS/FRENO grandes al manejar,
-  D-Pad + confirmar/cancelar en el menú, un único botón de SALTAR ESCENA durante cutscenes).
-- **Cámara como panel flotante estilo mobile** (al estilo Free Fire/PUBG Mobile): tocás en cualquier lugar de
-  la mitad derecha de la pantalla y el stick de cámara "nace" ahí mismo, en vez de tener que acertarle a un
-  círculo fijo con el pulgar libre.
-- **Toque directo en menús**: además del D-Pad, se puede tocar un ítem del menú directamente (el motor ya
-  soporta mouse/hover para esto, solo había que alimentarlo con la posición del toque).
-- **Auto-ocultar controles táctiles** al conectar un gamepad físico (USB/Bluetooth), y reaparecen si se
-  desconecta.
-- **Editor de controles en el juego**: un botón (⚙, abajo al centro) activa un modo donde se puede arrastrar
-  cualquier control para reposicionarlo y agrandarlo/achicarlo (0.5x–1.8x) con botones +/-. Se guarda
-  automáticamente por contexto (a pie, vehículo, etc.) y persiste entre reinicios.
-- **Salto de cutscenes fiable**: en vez de simular la tecla que el juego chequea (frágil, dependía de varias
-  condiciones internas coincidiendo en el mismo frame), el botón SALTAR llama directamente a la función de
-  saltar cutscene, salvo en la escena final (que sigue sin poder saltarse, como en el juego original).
-- Ícono de la app propio.
-- **Controles con íconos en vez de texto**: los 13 botones que antes mostraban una palabra en español
-  (CORRER, SALTAR, DISPARAR, SUBIR, SALIR, TEL, APUNTAR, CAM, GAS, FRENO, FRENO MANO, RADIO, BOCINA) ahora
-  muestran un gráfico propio en su lugar — más rápido de reconocer de un vistazo, y no depende del idioma.
+- Touch controls use the game's actual input mapping: Circle fires, Cross accelerates/runs, Square brakes/jumps, Triangle enters/exits vehicles, R1 aims/applies the handbrake, L1 handles the phone/radio, L2/R2 change weapons or look sideways, Select changes camera, L3 honks/crouches, and the D-pad navigates menus.
+- Context-specific layouts for menus, on-foot gameplay, driving and cutscenes.
+- Floating camera stick activated anywhere on the right half of the screen.
+- Direct touch navigation in menus, alongside the D-pad.
+- Automatically hides touch controls when a physical USB or Bluetooth gamepad connects and restores them on disconnect.
+- In-game control layout editor (gear button at the bottom center): drag controls and adjust their scale (0.5x–1.8x). Layouts are saved per context and persist across launches.
+- Reliable cutscene skipping through the engine's skip function, except for the final cutscene, as in the original game.
+- Custom application icon and icon-based touch buttons instead of language-specific labels where possible.
 
-### ⚠️ Problemas conocidos
+### Known issues
 
-- **Crash al iniciar una partida nueva en GPUs Samsung Xclipse (Exynos) recientes.** El menú funciona, la
-  cinemática de apertura arranca, y el juego se cierra justo al terminar de cargar. Investigado a fondo:
-  - No es falta de memoria del sistema ni un bug de nuestro código — se midió en vivo con `dumpsys meminfo`:
-    la categoría **"Graphics"** del proceso pasa de ~60MB a **4+ GB en pocos segundos**, mientras que el conteo
-    real de texturas/buffers de RenderWare (medido directamente en el motor) se mantiene estable en todo
-    momento.
-  - La causa es **ANGLE**, la capa de Google que traduce OpenGL ES a Vulkan — el único driver gráfico
-    disponible en el Xclipse 530 de este chip (no hay driver OpenGL nativo al que volver). El log de ANGLE
-    reporta `BLOB CACHE IS DISABLED DUE TO LACK OF MULTIFILE BLOBCACHE SUPPORT`: sin ese cache, cada
-    combinación distinta de material/shader que aparece en la cinemática de apertura (que tiene varias) le
-    fuerza a ANGLE a crear un objeto de pipeline de Vulkan nuevo, sin reutilizar ni liberar los anteriores.
-  - Confirmado que forzar el driver "nativo" por configuración (`adb shell settings put global
-    angle_gl_driver_selection_pkgs/values`) no cambia nada — este chip no tiene otro driver, ANGLE siempre se
-    usa.
-  - **No reproducible en Snapdragon/Adreno** (probado extensamente en un Galaxy S25 Ultra) — Adreno usa su
-    propio driver OpenGL nativo, sin pasar por ANGLE.
-  - Arreglo de fondo pendiente: reducir la cantidad de combinaciones distintas de material/shader que se usan
-    durante la cinemática de apertura, para que ANGLE tenga menos pipelines que crear. Es un trabajo de
-    renderizado sustancial, no un parche rápido — documentado acá para no perder el diagnóstico.
-  - **Mientras tanto**: cargar una partida guardada en vez de empezar una nueva evita el problema por completo
-    (no dispara la cinemática de apertura).
+**Crash when starting a new game on recent Samsung Xclipse (Exynos) GPUs.** According to upstream's investigation, the menu and opening cutscene work, but the game crashes near the end of loading. Graphics memory rises from roughly 60 MB to over 4 GB in seconds even though the engine's texture and buffer counts remain stable.
 
-### 📋 Por hacer / ideas pendientes
+Upstream attributes this to ANGLE, the OpenGL ES-to-Vulkan translation layer, on the Xclipse 530. ANGLE reports that its blob cache is disabled due to lack of multifile blob cache support. Creating many distinct material/shader pipelines appears to cause excessive memory usage. Selecting a native driver via ADB did not help because that device has no alternative OpenGL driver.
 
-- [ ] Confirmar guardado de partidas de punta a punta jugando hasta un punto de guardado real (la carpeta ya
-      se crea correctamente; falta verificar un save/load completo).
-- [ ] Probar a fondo el auto-ocultado de controles con un gamepad físico real.
-- [ ] Afinar tamaños/posiciones por defecto de los controles según feedback de uso real (el editor en juego
-      ayuda, pero un layout inicial más pulido reduce cuánto hay que retocar).
-- [ ] Vibración/haptic feedback al presionar botones táctiles.
-- [ ] Revisar el comportamiento en aspect ratios de pantalla poco comunes (plegables, tablets).
-- [ ] Sumar más gamepads Bluetooth "raros" a la detección (ahora mismo se apoya en `SDL_GameController`, que
-      cubre la gran mayoría).
-- [ ] Considerar exponer algunas opciones del editor de controles (sensibilidad de sticks, deadzone) desde la
-      propia UI en vez de solo vía `reVC.ini`.
-- [ ] **Aplicar el mismo trabajo a [reLCS](https://github.com/GTAmodding/re3)/re3 (GTA III)** — mismo patrón de
-      bugs es esperable ahí (build de Android sin terminar, rutas de almacenamiento, controles táctiles), así
-      que este mismo enfoque debería trasladarse casi directo.
+Upstream did not reproduce the issue on Snapdragon/Adreno (tested on Galaxy S25 Ultra). A long-term rendering fix remains pending. In the meantime, **loading an existing save rather than starting a new game** avoids the opening cutscene and was reported to avoid this issue.
+
+### Upstream roadmap
+
+- Verify the full save/load cycle at an actual save point.
+- Thoroughly test automatic touch control hiding with real gamepads.
+- Improve default control positions and sizes.
+- Add touch haptic feedback.
+- Test unusual aspect ratios, including foldables and tablets.
+- Improve recognition of uncommon Bluetooth controllers.
+- Consider exposing stick sensitivity and dead-zone settings through the control editor instead of only reVC.ini.
+- Explore applying similar Android port fixes to reLCS and re3.
+
+### Android installation
+
+1. Obtain the classic PC version of GTA Vice City that you own. The game data is not supplied with this fork.
+2. Install a compatible APK from a successful build.
+3. Copy the complete game data into internal storage/reVC, including the data, models, audio, anim and TEXT directories.
+4. Launch reVC, grant the requested file access permission, then reopen the app if prompted.
+5. The Android overlay follows the device locale; the game language is controlled separately by its text files and game settings.
+
+For a GamesVoice installation, use the corresponding game data from your own modded PC installation. Windows ASI/DLL plugins cannot run natively on Android. An experimental external font-metrics fix lives on the separate [fix/external-font-metrics](https://github.com/dkrasiev/revc-android-port-evolved/tree/fix/external-font-metrics) branch, independently of UI localization.
 
 ---
 
@@ -157,8 +90,8 @@ nunca se habían terminado de conectar, así que nada de esto funcionaba en la p
   - [Windows OpenGL 64bit](https://nightly.link/mrxenginner/reVC/workflows/reVC_msvc_amd64/miami/reVC_Release_win-amd64-librw_gl3_glfw-oal.zip)
   - [Linux 64bit](https://nightly.link/mrxenginner/reVC/workflows/build-cmake-conan/miami/ubuntu-18.04-gl3.zip)
   - [MacOS 64bit x86-64](https://nightly.link/mrxenginner/reVC/workflows/build-cmake-conan/miami/macos-latest-gl3.zip)
-  - [Android armeabi-v7a and arm64-v8a](https://nightly.link/mrxenginner/reVC/workflows/build-android/miami/revc-release.zip) — build del proyecto original, sin los arreglos de este fork
-  - **Android (este fork, recomendado):** [últimos releases](https://github.com/codepdbh/revc-android-port-evolved/releases) — APK ya compilado, con todos los arreglos y controles táctiles de la sección de arriba
+  - [Android armeabi-v7a and arm64-v8a](https://nightly.link/mrxenginner/reVC/workflows/build-android/miami/revc-release.zip) — original project build without the Android fixes described above
+  - **Android (upstream Android fork):** [latest releases](https://github.com/codepdbh/revc-android-port-evolved/releases) — precompiled APKs with the fixes and touch controls described above
   
 - Extract the downloaded zip over your GTA VC directory and run reVC. The zip includes the binary, updated and additional gamefiles and in case of OpenAL the required dlls.
 

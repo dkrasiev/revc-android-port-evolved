@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">reVC</string>
+    <string name="control_skip">ПРОПУСТИТЬ</string>
+    <string name="control_ok">OK</string>
+    <string name="control_back">НАЗАД</string>
+    <string name="control_run">БЕГ</string>
+    <string name="control_jump">ПРЫЖОК</string>
+    <string name="control_fire">ОГОНЬ</string>
+    <string name="control_enter">СЕСТЬ</string>
+    <string name="control_phone">ТЕЛ.</string>
+    <string name="control_aim">ПРИЦЕЛ</string>
+    <string name="control_crouch">ПРИСЕСТЬ</string>
+    <string name="control_look_back">ВЗГЛЯД\nНАЗАД</string>
+    <string name="control_camera">КАМ.</string>
+    <string name="control_accelerate">ГАЗ</string>
+    <string name="control_brake">ТОРМОЗ</string>
+    <string name="control_exit_vehicle">ВЫЙТИ</string>
+    <string name="control_radio">РАДИО</string>
+    <string name="control_handbrake">РУЧНОЙ\nТОРМОЗ</string>
+    <string name="control_fire_left">ОГОНЬ\nВЛЕВО</string>
+    <string name="control_fire_right">ОГОНЬ\nВПРАВО</string>
+    <string name="control_horn">СИГНАЛ</string>
+    <string name="control_extra_mission">ДОП.\nМИССИЯ</string>
+    <string name="control_done">ГОТОВО</string>
+    <string name="control_reset">СБРОС</string>
+    <string name="storage_permission_message">Предоставьте разрешение «Доступ ко всем файлам» и снова откройте reVC.\nСкопируйте файлы игры в папку: Внутренняя память/%1$s</string>
+    <string name="sdl_start_error">Не удалось запустить приложение. Попробуйте ещё раз или переустановите его.\n\nОшибка: %1$s</string>
+    <string name="sdl_error_title">Ошибка SDL</string>
+    <string name="sdl_exit">Выход</string>
+    <string name="launcher_placeholder">reVC</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">reVC</string>
+    <string name="control_skip">SALTAR</string>
+    <string name="control_ok">OK</string>
+    <string name="control_back">ATRÁS</string>
+    <string name="control_run">CORRER</string>
+    <string name="control_jump">SALTAR</string>
+    <string name="control_fire">DISPARAR</string>
+    <string name="control_enter">SUBIR</string>
+    <string name="control_phone">TEL</string>
+    <string name="control_aim">APUNTAR</string>
+    <string name="control_crouch">AGACHAR</string>
+    <string name="control_look_back">MIRAR\nATRÁS</string>
+    <string name="control_camera">CAM</string>
+    <string name="control_accelerate">GAS</string>
+    <string name="control_brake">FRENO</string>
+    <string name="control_exit_vehicle">SALIR</string>
+    <string name="control_radio">RADIO</string>
+    <string name="control_handbrake">FRENO\nMANO</string>
+    <string name="control_fire_left">DISPARAR\nIZQ.</string>
+    <string name="control_fire_right">DISPARAR\nDER.</string>
+    <string name="control_horn">BOCINA</string>
+    <string name="control_extra_mission">MISIÓN\nEXTRA</string>
+    <string name="control_done">LISTO</string>
+    <string name="control_reset">RESET</string>
+    <string name="storage_permission_message">Concedé el permiso “Todos los archivos” y volvé a abrir reVC.\nCopiá los archivos del juego en: Almacenamiento interno/%1$s</string>
+    <string name="sdl_start_error">Ocurrió un error al iniciar la aplicación. Volvé a intentarlo o reinstalá.\n\nError: %1$s</string>
+    <string name="sdl_error_title">Error de SDL</string>
+    <string name="sdl_exit">Salir</string>
+    <string name="launcher_placeholder">reVC</string>
+</resources>
